@@ -1,7 +1,8 @@
+import {badge} from './progress.mjs';
 import {copy} from '../hub/copy.mjs';
 // Thin input layer. RC3 owns the form, saved roster, explanations and every result.
 import {$,all,db,tx,esc,ico,head,bdi,portrait,heroName,matches,ordered,get,roster,back,readLevel,supported,options,popup,state,hub,pair,owned,change} from './shared.mjs';
-const type=$('#hp-troop-type'), mode=$('#hp-battle-mode'), mine=$('#hp-owned-only'), whole=$('#hp-all-roster');
+let type,mode,mine,whole;
 const form=()=>$('[data-hp-type-form]',pair),result=()=>$('[data-hp-type-result]',pair);
 const tab=k=>$('.tool-tabs [data-pair-mode='+k+']',pair)?.click();
 const field=k=>form()?.elements.namedItem(k);
@@ -57,7 +58,7 @@ function face(entry,i){
  return `<div class="hx-slot">
  <button type="button" data-slot="${i}" aria-label="${esc(label+' · '+(hero?heroName(hero):t.pick))}" aria-pressed="${!!hero}">
  <strong>${esc(label)}</strong><span class="hx-tile">${hero?portrait(hero):' <b>+</b>'+esc(t.pick)}</span></button>
- ${hero?`<div class="hx-slot-name">${bdi(heroName(hero))}</div>${marked?`<span class="hx-ranks" dir="ltr">${levelText(hero)}</span>`:
+ ${hero?`<div class="hx-slot-name">${bdi(heroName(hero))}</div>${marked?`<span class="hx-ranks" dir="ltr">${levelText(hero)}</span>${badge(hero)}`:
  `<label>${esc(caption)} <select data-rank="${i}" aria-label="${esc(label+' · '+caption)}">${options([1,2,3,4,5],entry.level)}</select></label>`}`:''}
  </div>`;
 }
@@ -171,6 +172,7 @@ pair.addEventListener('click',e=>{
  if(e.target.closest('[data-hp-go-manual]'))openTools(false);
 });
 export function paintPair(){
+ type=$('#hp-troop-type');mode=$('#hp-battle-mode');mine=$('#hp-owned-only');whole=$('#hp-all-roster');
  if(!box?.isConnected){
   box=document.createElement('div');box.className='hx hx-duo';box.dataset.dlsOriginal='';
   pair.prepend(box);box.onclick=act;box.onchange=update;

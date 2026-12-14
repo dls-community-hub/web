@@ -1,3 +1,4 @@
+import {hints} from './progress-copy.mjs';
 import {copy as hubCopy} from '../hub/copy.mjs';
 // RC3 supplies shared labels, game strings come from the client dictionaries.
 import controls from '../beast-pair/messages.mjs';
@@ -31,7 +32,7 @@ export function words(hub) {
   const l=hub.id, line=rows[l].split('|');
   const ui=Object.fromEntries(keys.map((k,i)=>[k,line[i]]));
   const t=word=>hub.text(word);
-  return {...controls[l],...labels[l],...steps[l],...catalog[l],...ui,excluded:hubCopy(l).nine,
+  return {breaks:hints(l).breaks,...controls[l],...labels[l],...steps[l],...catalog[l],...ui,excluded:hubCopy(l).nine,
     heroes:t('Герои'),skills:t('Навыки'),all:t('Все'),heroLevel:t('Уровень героя'),hero:t('Герой'),back:t('‹ Назад'),
     owned:t('Мои герои'),from:t('Из моих героев'),special:t('Специализация'),save:t('Сохранить'),close:t('Закрыть'),
     combat:t('Режим боя'),troop:t('Тип войск'),metric:t('Что сравнить'),catalog:t('Каталог'),

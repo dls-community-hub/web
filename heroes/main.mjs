@@ -1,5 +1,6 @@
 import {load,hub,$} from './shared.mjs';
 import {paintCatalog,clearCatalog} from './catalog.mjs';
+import {bindTraining} from './progress.mjs';
 import {paintPair,clearPair} from './pair.mjs';
 const gate=window.DLSViews,styled=gate.heroStyle;
 let epoch=0;
@@ -18,6 +19,7 @@ async function sync(){
   const [loaded,ready]=await Promise.all([load(),styled]);
   if(!loaded||!ready||!current())return;
   if(!gate.loaded('hero-types')||!gate.loaded('hero-entry'))return;
+  bindTraining();
   if(catalog){
    paintCatalog();const box=$('.hx-book');if(box)box.dataset.locale=hub.id;
   }else paintPair();

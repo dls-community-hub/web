@@ -8,7 +8,8 @@ export const list=window.DLS.roster.heroes;
 const nativeOrder=list.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
 export const get=id=>list.find(h=>h.id===Number(id));
 export const pair=$('#hero-pair');
-export const owned=$('#hp-my-heroes');
+export let owned=$('#hp-my-heroes');
+export function bindRoster(){owned=$('#hp-my-heroes');return owned.training}
 export const tx=()=>words(hub);
 export const normalize=s=>String(s??'').normalize('NFKC').toLowerCase().replaceAll('ё','е').replace(/[^\p{L}\p{M}\p{N}]/gu,'');
 export const base='#catalog/heroes';

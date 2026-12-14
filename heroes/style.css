@@ -268,3 +268,29 @@ body:has(:is(#catalog,#hero-pair):not([hidden]) .hx) {background:#030d13}
  background:linear-gradient(transparent,#02131c22) fixed;
  box-shadow:inset 0 0 2px #00101745;
 }
+
+/* Hero progression. The input, icon and name are one tap target. */
+.hx.hx .hx-progress-link{border-color:#d19b51;background:linear-gradient(115deg,#35291f,#0a2631 73%);gap:12px;min-height:52px}
+.hx .hx-progress-link b,.hx .hx-advance h1 b{color:#ffdb91;background:#071820;border:1px solid #947447;border-radius:9px;white-space:nowrap;font-size:.86em;padding:4px 9px;margin-inline-start:auto}
+.hx .hx-progress-link .hx-arrow{margin-inline-start:0}
+.hx .hx-advance{margin-top:10px}
+.hx .hx-advance .hx-panel{margin:0}
+.hx .hx-advance .hx-which img{width:58px;height:58px;border:1px solid #ffc56e;border-radius:12px;object-fit:cover}
+.hx .hx-grades{color:var(--amber);margin-top:3px;font-variant-numeric:tabular-nums}
+.hx .hx-advance h1{display:flex;align-items:center;gap:12px;margin:18px 0 5px;font-size:clamp(21px,6vw,27px);font-weight:800}
+.hx .hx-help,.hx .hx-boost p{color:#d7ebed;line-height:1.35;font-weight:500;font-size:clamp(15px,4vw,18px)}
+.hx .hx-warn{color:#ffda91;margin-top:5px}
+.hx .hx-boost{margin-top:9px;border-radius:11px;border:1px solid var(--edge);background:var(--slate);padding:5px 12px 0}
+.hx .hx-boost[data-active=true]{border-color:#ffc66c;background:linear-gradient(145deg,#332b21,#082530)}
+.hx .hx-boost label{display:flex;align-items:center;min-height:56px;gap:10px;font-weight:700;font-size:max(16px,4.4*var(--u));cursor:pointer}
+.hx .hx-boost input{appearance:auto;width:23px;height:23px;min-height:23px;flex:none;accent-color:#ffc75b}
+.hx .hx-boost label img{width:44px;height:44px;border-radius:7px}
+.hx .hx-boost label small{display:block;color:var(--amber);font-size:14px}
+.hx .hx-boost details{background:none;box-shadow:none;padding:0;border:0;border-top:1px solid #85bbc344;margin:3px 0 0}
+.hx .hx-boost summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;color:#ffdb91;font-weight:700;overflow-wrap:anywhere}
+.hx .hx-boost summary:before{content:'+';font-size:19px}
+.hx .hx-boost details[open] summary:before{content:'−'}
+.hx .hx-boost p{padding:0 0 12px}
+.hx .hx-boost .hx-help{margin-bottom:8px}
+.hx .hx-badge{display:block;text-align:center;font-size:15px;color:var(--amber);margin:3px 0}
+.hx :is(.hx-boost label,.hx-awake):has(:focus-visible){outline:2px solid #ffda82;outline-offset:2px}

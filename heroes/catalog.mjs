@@ -1,4 +1,5 @@
-import {$,all,db,tx,esc,art,ico,head,game,bdi,portrait,heroName,tag,matches,ordered,list,get,roster,base,back,saveLevel,readLevel,supported,record,keep,options,popup,remember,state,navigate,hub} from './shared.mjs';
+import {commit,awakening,shortcut,hasProgress,progressView,selectedEffect} from './progress.mjs';
+import {$,all,db,tx,esc,art,ico,head,game,bdi,portrait,heroName,tag,matches,ordered,list,get,roster,base,back,readLevel,supported,record,keep,options,popup,remember,state,navigate,hub} from './shared.mjs';
 const catalog=$('#catalog'),native=$('#catalog-body');
 let box,current,selected,expanded=false;
 const details=()=>catalog.classList.contains('hx-details');
@@ -23,6 +24,7 @@ function card(h){
   <div class="hx-double"><button type="button" data-act="skills">${ico('skills')}${esc(t.skills)}</button>
   ${h.tags.some(b=>db.branches[b])?`<button type="button" data-act="talents">${ico('talents')}${esc(t.talents)}</button>`:''}</div>
  </div>
+ ${shortcut(h)}
  <div class="hx-legend">${h.tags.map(id=>bdi(tag(id))).join(' · ')}</div>
  ${[...d.slots,d.center].some(id=>id&&!supported(h,id))?`<p class="hx-receipt" data-extra-skills>${esc(t.excluded)}</p>`:''}
  ${squadLink()}<button type="button" data-act="owned" class="hx-bar">${ico('heroes')}${esc(t.owned)}<span class="hx-arrow"></span></button>
@@ -224,18 +226,19 @@ function drawSkills(h){
    ${art(meta.art)}${i!==4?`<b dir="ltr">${v||'–'}/${meta.text.length}</b>`:''}</button>`;
  };
  const lead=id===data.slots[0]?t.rage:center?t.awake:t.passive;
- const toggler=center?`<label class="hx-awake"><input type="checkbox" data-awake ${level?'checked':''}>${esc(t.awake)}</label>`:
+ const toggler=center?awakening(h,level):
  `<div class="hx-step"><span>${esc(t.mine)}</span><button type="button" data-act="minus" ${level?'':'disabled'} aria-label="−">−</button>
  <output>${level||'—'}</output><button type="button" data-act="plus" ${level===skill.text.length?'disabled':''} aria-label="+">+</button></div>`;
- const description=game(skill.text[active-1]);
+ const enhanced=selectedEffect(h,id),description=enhanced||game(skill.text[active-1]);
  box.innerHTML=head('skills')+`<div class="hx-stage">
  <div class="hx-bg">${art(data.full,"hx-bg-image")}${art(data.face,"hx-figure")}</div>
  <svg viewBox="0 0 400 475" preserveAspectRatio="none" aria-hidden="true"><path d="M65 98L200 250L337 94M65 378L200 250L332 378"/></svg>
  ${slots.map(button).join('')}</div>
  <div class="hx-panel"><div class="hx-which">${art(skill.art)}<div><h2>${bdi(title)}</h2><div class="hx-kind"><i></i>${esc(lead)}</div></div></div>
  ${toggler}<div class="hx-receipt" role="status" aria-live="polite">${bdi(heroName(h))} · ${esc(supported(h,id)?t.local:t.excluded)}</div></div>
+ ${shortcut(h)}
  ${squadLink()}
- <div class="hx-desc"><h3>${esc(t.level)} ${active}</h3><p>${bdi(description)}</p>${description.includes('—')?`<small>${esc(t.empty)}</small>`:''}</div>
+ <div class="hx-desc"><h3>${esc(t.level)} ${active}${enhanced?' · ✓ '+esc(t.breaks):''}</h3><p>${bdi(description)}</p>${description.includes('—')?`<small>${esc(t.empty)}</small>`:''}</div>
  <button type="button" class="hx-bar" data-act="detail">${esc(t.details)}<span class="hx-arrow"></span></button>`;
  const check=$('[data-awake]',box);
  if(check)check.onchange=()=>increment(h,Number(check.checked));
@@ -243,7 +246,7 @@ function drawSkills(h){
 function increment(h,value){
  const t=tx(),y=scrollY;
  try{
-  const ok=saveLevel(h,selected,value);
+  const ok=commit(h,selected,value);
   drawSkills(h);
   $('.hx-receipt',box).textContent=(ok?'✓ '+t.saved:t.unknown)+' · '+(supported(h,selected)?t.local:t.excluded);
   window.scrollTo(0,y);
@@ -314,6 +317,8 @@ function act(e){
   if(action==='clear'){$('[data-query]',box).value='';all('select',box).forEach(x=>x.value='')}
   remember({only:action==='only'&&!state().only,offset:0,details:false});catalog.classList.remove('hx-details');picker();linkSelection();grid().scrollTop=0;checkpoint();break;
  case 'skills':case 'talents':next(base+'/'+h.id+'?panel='+action,{chosen:null,branch:null,expanded:false});break;
+ case 'fill':if(!btn.onclick)increment(h,1);break;
+ case 'progress':next(base+'/'+h.id+'?panel=progress');break;
  case 'minus':case 'plus':increment(h,readLevel(h,selected)+(action==='plus'?1:-1));break;
  case 'expand':expanded=true;remember({expanded:true});drawTalent(h);window.scrollTo(0,0);break;
  case 'squad':case 'owned':next('#hero-pair',{seed:action==='squad'?h.id:null,book:action==='owned'});break;
@@ -352,11 +357,13 @@ export function paintCatalog(){
  catalog.classList.toggle('hx-details',!!s.details&&!!h);
  current=h;
  const mode=params.get('panel');
- if(mode==='skills'||mode==='talents'||params.has('skill')||params.has('talent')){
+ if(mode==='progress'||mode==='skills'||mode==='talents'||params.has('skill')||params.has('talent')){
   faces?.disconnect();faces=null;grid()?.replaceChildren();
  }
  expanded=false;
- if(h&&(mode==='skills'||params.has('skill'))){
+ if(h&&mode==='progress'&&hasProgress(h)){
+  progressView(box,h,squadLink);
+ }else if(h&&(mode==='skills'||params.has('skill'))){
   selected=Number(s.chosen||paramId('skill'));drawSkills(h)
  }else if(h&&(mode==='talents'||params.has('talent'))&&h.tags.some(k=>db.branches[k])){
   if(params.has('talent')&&!s.branch)remember({branch:paramId('talent'),point:paramId('talentNode'),expanded:true});
