@@ -105,6 +105,7 @@ export function saveLevel(h,sid,n){
  if(!supported(h,sid))return keep(h,{['s'+sid]:n});
  const card=ensure(h),field=control(h,sid,card);
  if(!field)throw Error('No RC3 control');
+ if(field.disabled)return false;
  if(field.type==='checkbox')field.checked=Boolean(n);
  else field.value=n?String(n):'';
  change(field);

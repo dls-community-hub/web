@@ -1,64 +1,107 @@
-import {db,hub,game,$,all,tx,art,bdi,esc,heroName,portrait,bindRoster,supported,readLevel,saveLevel,get} from './shared.mjs';
+import {db,hub,game,$,all,tx,art,bdi,esc,heroName,portrait,bindRoster,roster,ensure,supported,readLevel,saveLevel,get} from './shared.mjs';
 import variants from './progress-data.mjs';
 import {hints} from './progress-copy.mjs';
 
 let training;
 // On a cold deep link the deferred editor can arrive after the module.
 export function bindTraining(){
+ const original=training;
  training=bindRoster();
  training.edit=editRoster;
  training.resolve=resolve;
+ training.paint=paintLevels;
+ training.locked=locked;
+ training.view=(id,g)=>{
+  const levels=effective(get(id),g);
+  return levels===g.levels?g:{...g,levels};
+ };
+ // The native editor can already exist before this module loads.
+ const entries=roster();
+ for(const [id,card] of entries)paintLevels(get(id),training.get(id),card);
+ if(training!==original&&entries.size)training.refresh();
 }
 const copy=()=>hints(hub.id);
 const max=id=>db.skills[id].text.length;
 const ids=h=>db.heroes[h.id];
 const ordinary=h=>ids(h).slots.filter(id=>supported(h,id));
 const manual=h=>ids(h).slots.filter(id=>!supported(h,id)&&readLevel(h,id)<max(id));
-const full=(h,g)=>ordinary(h).every(i=>g?.levels[i]>=max(i))&&!manual(h).length;
+function full(h,g){
+ const levels=effective(h,g);
+ return ordinary(h).every(i=>levels?.[i]>=max(i))&&!manual(h).length;
+}
 const missing=h=>manual(h).map(i=>game(db.skills[i].name)+' → '+max(i)).join(' · ');
 const canWake=h=>!manual(h).length;
 const ready=(h,g)=>!!g?.awake&&full(h,g);
 
-// A single explicit edit updates the existing roster editor before its one save.
-// Loading an old, incomplete profile never migrates it or initiates a write.
+// Never serialize the maximums. Keep a stable object per ID so the matcher's
+// identity test distinguishes saved skills from hypothetical upgrade previews.
+const maxima=new Map();
+function locked(h,g){
+ const {center}=ids(h);
+ if(!center)return false;
+ return supported(h,center)?!!g?.awake:!!readLevel(h,center,null);
+}
+export function isAwake(h){return locked(h,training.get(h.id))}
+function effective(h,g){
+ if(!g||!locked(h,g))return g?.levels;
+ if(!maxima.has(h.id)){
+  const values=Object.fromEntries(ordinary(h).map(id=>[id,max(id)]));
+  maxima.set(h.id,Object.freeze(values));
+ }
+ return maxima.get(h.id);
+}
+export function lockHint(h){
+ const t=copy();
+ return tx().skills+' · '+t.awake+' · '+t.restore;
+}
+function paintLevels(h,g,card){
+ const levels=effective(h,g),on=levels!==g.levels;
+ const inputs=all('.hp-my-levels select',card);
+ for(const input of inputs){
+  input.value=String(levels?.[input.dataset.hpSkill]??'');
+  input.disabled=on;
+ }
+ let note=$('[data-awake-hint]',card);
+ if(!on||!inputs.length){note?.remove();return}
+ if(!note){
+  note=document.createElement('p');
+  note.dataset.awakeHint='';
+  note.dataset.dlsOriginal='';
+  note.className='fine';
+  note.setAttribute('role','status');
+  $('.hp-my-levels',card).after(note);
+ }
+ note.textContent=lockHint(h);
+}
 function editRoster(h,g,card,changedAwake){
- if(!db)return;
+ if(!changedAwake)return;
  const box=$('input[type=checkbox]',card);
  if(!box)return;
- if(changedAwake&&box.checked){
-  g.awake=box.checked=canWake(h);
-  const selectors=all('.hp-my-levels select',card);
-  const order=h.skills.filter(s=>!s.awakening&&s.levels.some(p=>!p.enhanced&&p.level>=1&&p.level<=5&&p.text));
-  if(g.awake)for(const id of ordinary(h)){
-   const input=selectors[order.findIndex(x=>x.id===id)];
-   if(input&&!(g.levels[id]>=max(id)))input.value=g.levels[id]=max(id);
-  }
-  let note=$('[data-missing]',card);
-  if(!g.awake){
-   if(!note){note=document.createElement('p');note.dataset.missing='';note.setAttribute('role','status');box.parentElement.after(note)}
-   note.textContent=copy().manual+' · '+missing(h);
-   return note.textContent;
-  }else note?.remove();
- }else if(g.awake&&!full(h,g))g.awake=box.checked=false;
-};
+ const denied=box.checked&&!canWake(h);
+ if(denied)g.awake=box.checked=false;
+ paintLevels(h,g,card);
+ let note=$('[data-missing]',card);
+ if(!denied){note?.remove();return}
+ if(!note){note=document.createElement('p');note.dataset.missing='';note.setAttribute('role','status');box.parentElement.after(note)}
+ note.textContent=copy().manual+' · '+missing(h);
+ return note.textContent;
+}
 
 export function commit(h,id,value){
  const d=ids(h);
- if(id===d.center&&value){
-  if(!canWake(h))return false;
-  // A few center skills only exist in the local profile. Fill roster slots
-  // individually in this case, never a sibling outside the matching engine.
+ if(id!==d.center&&isAwake(h))return false;
+ if(id===d.center){
+  if(value&&!canWake(h))return false;
+  // The separate centers stay in the local profile, outside the matcher.
+  // Only their supported ordinary skills use the same temporary maximums.
   if(!supported(h,id)){
-   let ok=true;
-   for(const slot of ordinary(h))if(readLevel(h,slot)<max(slot))ok=saveLevel(h,slot,max(slot))&&ok;
-   return saveLevel(h,id,value)&&ok;
+   const card=ordinary(h).length?(value?ensure(h):roster().get(h.id)):null;
+   const ok=saveLevel(h,id,value);
+   if(card){paintLevels(h,training.get(h.id),card);training.refresh()}
+   return ok;
   }
  }
- const ok=saveLevel(h,id,value);
- if(d.center&&id!==d.center&&!supported(h,id)&&value<max(id)&&supported(h,d.center)&&readLevel(h,d.center)){
-  return saveLevel(h,d.center,0)&&ok;
- }
- return ok;
+ return saveLevel(h,id,value);
 }
 
 function picked(h){
@@ -86,7 +129,7 @@ function metricText({spec:[key,a,b],ru}){
 }
 function resolve(id,levels,forMetric){
  const map=variants[id],g=training.get(id);
- if(!map||!g?.breakthroughs?.length||g.levels!==levels||!db)return;
+ if(!map||!g?.breakthroughs?.length||!db||effective(get(id),g)!==levels)return;
  return Object.fromEntries(picked(get(id)).map(k=>[k,forMetric?metricText(map[k]):map[k].ru]));
 }
 function effect(h,sid){
@@ -107,16 +150,14 @@ export function shortcut(h){
 export function awakening(h,level){
  const t=copy(),d=ids(h),miss=missing(h);
  const extra=d.slots.some(i=>!supported(h,i));
- const fill=level&&d.slots.some(i=>supported(h,i)&&readLevel(h,i)<max(i));
  const text=extra?d.slots.map(id=>max(id)).join(' / '):t.needs;
  return `<label class="hx-awake"><input type="checkbox" data-awake ${level?'checked':''} ${miss&&!level?'disabled':''} aria-describedby="hx-awake-note">${esc(t.awake)}</label>
- <div id="hx-awake-note" class="hx-help">${extra?esc(tx().skills)+' · ':''}${bdi(text)}${miss?`<div class="hx-warn">${esc(t.manual)} · ${bdi(miss)}</div>`:''}</div>
- ${fill&&!miss?`<button type="button" class="hx-bar" data-act="fill">${esc(t.fill)}</button>`:''}`;
+ <div id="hx-awake-note" class="hx-help">${extra?esc(tx().skills)+' · ':''}${bdi(text)}${level?`<div>${esc(t.restore)}</div>`:''}${miss?`<div class="hx-warn">${esc(t.manual)} · ${bdi(miss)}</div>`:''}</div>`;
 }
 
 export function progressView(box,h,squadLink){
  const d=ids(h),t=copy(),labels=tx(),g=training.get(h.id),selected=picked(h);
- const available=ready(h,g);
+ const levels=effective(h,g),available=ready(h,g);
  const last=selected.filter(k=>k!==d.center).length===d.slots.length;
  const line=k=>{
   const skill=db.skills[k],on=selected.includes(k),center=k===d.center,locked=!available||(center&&!last);
@@ -130,7 +171,7 @@ export function progressView(box,h,squadLink){
  box.innerHTML=`<div class="hx-ribbon"><button type="button" data-act="back" aria-label="${esc(labels.back)}"><img alt="" src="/web/beast-pair/beasts/back.webp"></button><strong>DLS HUB Heroes</strong></div>
  <div class="hx-advance"><div class="hx-panel">
  <div class="hx-which">${portrait(h)}<div><h2>${bdi(heroName(h))}</h2>
- <div class="hx-grades" dir="ltr">${d.slots.map(id=>g?.levels[id]||'–').join(' / ')}</div></div></div>
+ <div class="hx-grades" dir="ltr">${d.slots.map(id=>levels?.[id]||'—').join(' / ')}</div></div></div>
  ${awakening(h,g?.awake)}<div role="status" class="hx-receipt">${esc(labels.local)}</div></div>
  <h1>${esc(t.breaks)} <b dir="ltr">${selected.length}/5</b></h1>
  <p class="hx-help">${esc(available?t.scope:t.wake)}</p>
@@ -144,8 +185,6 @@ export function progressView(box,h,squadLink){
   $(key,box)?.focus({preventScroll:true});window.scrollTo(0,y);
  }
  $('[data-awake]',box).onchange=e=>change(()=>commit(h,d.center,Number(e.target.checked)),'[data-awake]');
- const repair=$('[data-act=fill]',box);
- if(repair)repair.onclick=()=>change(()=>commit(h,d.center,1),'[data-awake]');
  for(const input of all('[data-break]',box))input.onchange=()=>{
   const k=Number(input.dataset.break);
   if(input.disabled||!available||!variants[h.id][k])return;

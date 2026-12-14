@@ -1,4 +1,4 @@
-import {commit,awakening,shortcut,hasProgress,progressView,selectedEffect} from './progress.mjs';
+import {commit,isAwake,lockHint,awakening,shortcut,hasProgress,progressView,selectedEffect} from './progress.mjs';
 import {$,all,db,tx,esc,art,ico,head,game,bdi,portrait,heroName,tag,matches,ordered,list,get,roster,base,back,readLevel,supported,record,keep,options,popup,remember,state,navigate,hub} from './shared.mjs';
 const catalog=$('#catalog'),native=$('#catalog-body');
 let box,current,selected,expanded=false;
@@ -223,22 +223,23 @@ function drawSkills(h){
  const button=(n,i)=>{
   const meta=db.skills[n],v=readLevel(h,n,card);
   return `<button type="button" class="hx-skill hx-s${i+1}" data-skill-id="${n}" aria-label="${esc(game(meta.name))} · ${v||esc(t.unknown)}" aria-pressed="${id===n}" data-known="${!!v}">
-   ${art(meta.art)}${i!==4?`<b dir="ltr">${v||'–'}/${meta.text.length}</b>`:''}</button>`;
+   ${art(meta.art)}${i!==4?`<b dir="ltr">${v||'—'}/${meta.text.length}</b>`:''}</button>`;
  };
  const lead=id===data.slots[0]?t.rage:center?t.awake:t.passive;
+ const locked=!center&&isAwake(h);
  const toggler=center?awakening(h,level):
- `<div class="hx-step"><span>${esc(t.mine)}</span><button type="button" data-act="minus" ${level?'':'disabled'} aria-label="−">−</button>
- <output>${level||'—'}</output><button type="button" data-act="plus" ${level===skill.text.length?'disabled':''} aria-label="+">+</button></div>`;
+ `<div class="hx-step"><span>${esc(t.mine)}</span><button type="button" data-act="minus" ${level&&!locked?'':'disabled'} aria-label="−">−</button>
+ <output>${level||'—'}</output><button type="button" data-act="plus" ${locked||level===skill.text.length?'disabled':''} aria-label="+">+</button></div>`;
  const enhanced=selectedEffect(h,id),description=enhanced||game(skill.text[active-1]);
  box.innerHTML=head('skills')+`<div class="hx-stage">
  <div class="hx-bg">${art(data.full,"hx-bg-image")}${art(data.face,"hx-figure")}</div>
  <svg viewBox="0 0 400 475" preserveAspectRatio="none" aria-hidden="true"><path d="M65 98L200 250L337 94M65 378L200 250L332 378"/></svg>
  ${slots.map(button).join('')}</div>
  <div class="hx-panel"><div class="hx-which">${art(skill.art)}<div><h2>${bdi(title)}</h2><div class="hx-kind"><i></i>${esc(lead)}</div></div></div>
- ${toggler}<div class="hx-receipt" role="status" aria-live="polite">${bdi(heroName(h))} · ${esc(supported(h,id)?t.local:t.excluded)}</div></div>
+ ${toggler}${locked?`<div class="hx-help">${esc(lockHint(h))}</div>`:''}<div class="hx-receipt" role="status" aria-live="polite">${bdi(heroName(h))} · ${esc(supported(h,id)?t.local:t.excluded)}</div></div>
  ${shortcut(h)}
  ${squadLink()}
- <div class="hx-desc"><h3>${esc(t.level)} ${active}${enhanced?' · ✓ '+esc(t.breaks):''}</h3><p>${bdi(description)}</p>${description.includes('—')?`<small>${esc(t.empty)}</small>`:''}</div>
+ <div class="hx-desc"><h3>${level?esc(t.level)+' '+level:esc(t.view)}${enhanced?' · ✓ '+esc(t.breaks):''}</h3><p>${bdi(description)}</p>${description.includes('—')?`<small>${esc(t.empty)}</small>`:''}</div>
  <button type="button" class="hx-bar" data-act="detail">${esc(t.details)}<span class="hx-arrow"></span></button>`;
  const check=$('[data-awake]',box);
  if(check)check.onchange=()=>increment(h,Number(check.checked));
@@ -317,7 +318,6 @@ function act(e){
   if(action==='clear'){$('[data-query]',box).value='';all('select',box).forEach(x=>x.value='')}
   remember({only:action==='only'&&!state().only,offset:0,details:false});catalog.classList.remove('hx-details');picker();linkSelection();grid().scrollTop=0;checkpoint();break;
  case 'skills':case 'talents':next(base+'/'+h.id+'?panel='+action,{chosen:null,branch:null,expanded:false});break;
- case 'fill':if(!btn.onclick)increment(h,1);break;
  case 'progress':next(base+'/'+h.id+'?panel=progress');break;
  case 'minus':case 'plus':increment(h,readLevel(h,selected)+(action==='plus'?1:-1));break;
  case 'expand':expanded=true;remember({expanded:true});drawTalent(h);window.scrollTo(0,0);break;
