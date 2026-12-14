@@ -43,7 +43,7 @@ function start(h){
  whole.checked=false;
  change(type);set({id:h.id},{});
 }
-const levelText=h=>db.heroes[h.id].slots.map(id=>supported(h,id)?readLevel(h,id,levels.get(h.id))||'—':'·').join(' / ');
+const levelText=h=>db.heroes[h.id].slots.map(id=>supported(h,id)?readLevel(h,id,levels.get(h.id))||'–':'·').join(' / ');
 function savedOutside(hero){
  if(!hero)return '';
  const d=db.heroes[hero.id],local=[...d.slots,d.center].filter(id=>id&&!supported(hero,id));
