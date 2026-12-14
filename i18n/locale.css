@@ -1,0 +1,142 @@
+:is(button,select)[data-dls-language] {
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  inline-size: auto;
+  max-inline-size: min(42vw, 11rem);
+  min-inline-size: 0;
+  min-block-size: 42px;
+  padding: 4px 8px;
+  margin: 0;
+  border: 1px solid var(--line, #60796f);
+  border-radius: 9px;
+  background: var(--surface, #192123);
+  color: var(--ink, #f4f1e7);
+  font: 600 .82rem system-ui, sans-serif;
+  text-overflow: ellipsis;
+}
+:is(button,select)[data-dls-language]:focus-visible {
+  outline: 2px solid var(--accent, #ffc181);
+  outline-offset: 2px;
+}
+button.dls-language-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1.25;
+}
+.dls-language-trigger .dls-language-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dls-language-flag {
+  flex: none;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.18em;
+}
+.dls-language-chevron {
+  flex: none;
+  inline-size: .42rem;
+  block-size: .42rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-.14rem) rotate(45deg);
+}
+#dls-language-dialog {
+  box-sizing: border-box;
+  inline-size: min(27rem, calc(100% - 24px));
+  max-block-size: min(36rem, 80dvh);
+  border: 1px solid var(--line, #2e3b4b);
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface, #131b24);
+  color: var(--ink, #f4f1e7);
+}
+#dls-language-dialog::backdrop { background: #070b10b8; }
+html:has(#dls-language-dialog[open]) { overflow: hidden; }
+.dls-language-panel {
+  display: flex;
+  flex-direction: column;
+  max-block-size: min(36rem, 80dvh);
+  padding: 0 12px 12px;
+}
+.dls-language-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-block: 10px;
+}
+.dls-language-heading h2 {
+  margin: 0;
+  font: 700 1.04rem/1.25 system-ui, sans-serif;
+  color: inherit;
+}
+.dls-language-list {
+  display: grid;
+  gap: 4px;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+#dls-language-dialog button {
+  margin: 0;
+  min-inline-size: 0;
+  border: 1px solid var(--line, #2e3b4b);
+  border-radius: 10px;
+  background: var(--panel, #1a2531);
+  color: inherit;
+  box-shadow: none;
+  text-transform: none;
+  letter-spacing: normal;
+}
+#dls-language-dialog button:focus-visible { outline: 2px solid var(--accent, #ffc181); }
+#dls-language-dialog .dls-language-close {
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  font: 400 1.55rem/1 system-ui, sans-serif;
+}
+#dls-language-dialog .dls-language-option {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-block-size: 44px;
+  padding: 7px 10px;
+  text-align: start;
+  font: 600 .9rem/1.25 system-ui, sans-serif;
+}
+.dls-language-option .dls-language-name { overflow-wrap: anywhere; }
+.dls-language-check { visibility: hidden; margin-inline-start: auto; }
+#dls-language-dialog .dls-language-option[aria-pressed="true"] {
+  border-color: var(--accent, #886c49);
+  color: var(--accent, #ffe1aa);
+}
+.dls-language-option[aria-pressed="true"] .dls-language-check { visibility: visible; }
+@media (max-width: 600px) {
+  #dls-language-dialog {
+    inset: auto 0 0;
+    margin: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    border-radius: 18px 18px 0 0;
+  }
+  .dls-language-panel { padding-block-end: max(12px, env(safe-area-inset-bottom)); }
+}
+.app > header .brand { min-inline-size: 0; }
+.app > header .brand span { overflow-wrap: anywhere; }
+.app > header .brand img { flex-shrink: 0; }
+html[dir="rtl"] .hub-result,
+html[dir="rtl"] .module-tile,
+html[dir="rtl"] .decor-tile { text-align: start; }
+html[dir="rtl"] #dls-picker .dp-option { text-align: start; }
+html[dir="rtl"] .picker-control::after { right: auto; inset-inline-end: 11px; }
+html[dir="rtl"] .picker-control .picker-selected { padding-inline: 10px 31px; }
+html[dir="rtl"] input[type="number"],
+html[dir="rtl"] .level-values dd { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] #dls-back { text-align: start; }

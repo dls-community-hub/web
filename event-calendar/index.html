@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru" data-hub-start><head><meta charset="utf-8">
+<meta name="referrer" content="same-origin">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self'; img-src 'self' data: blob:; frame-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org/js/telegram-web-app.js">
+<link rel="icon" type="image/webp" href="/web/branding/dh-50da5ccbab4c.webp">
+<script>
+if(location.pathname.endsWith('/index.html'))history.replaceState(history.state,'',location.pathname.slice(0,-10)+location.search+location.hash);
+if(window===top)window.addEventListener('load',()=>{
+  const bridge=document.createElement('script');
+  bridge.async=true;
+  bridge.referrerPolicy='no-referrer';
+  bridge.fetchPriority='low';
+  bridge.src='https://telegram.org/js/telegram-web-app.js';
+  document.head.append(bridge);
+},{once:true});
+</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Календарь событий · DLS Hub</title>
+<link rel="modulepreload" href="/web/hub/ui.mjs"><link rel="modulepreload" href="/web/hub/names.mjs"><link rel="modulepreload" href="/web/hub/copy.mjs"><link rel="modulepreload" href="/web/event-calendar/data.mjs">
+<link rel="stylesheet" href="/web/event-calendar/style.css" data-hub-resource="event-base" media="print" onload="this.media='all';this.dataset.hubLoaded='yes'" onerror="this.dataset.hubLoaded='no'"><script type="module" data-hub-resource="client" src="/web/event-calendar/client.mjs"></script><link rel="stylesheet" href="/web/hub-picker.css" data-hub-resource="shared" onerror="this.dataset.hubLoaded='no'"><script defer src="/web/hub-picker.js"></script><link rel="stylesheet" href="/web/i18n/locale.css" data-hub-resource="shared" onerror="this.dataset.hubLoaded='no'"><script defer data-hub-resource="shared" src="/web/i18n/locale.js"></script>
+<link rel="stylesheet" fetchpriority="high" href="/web/hub/style.css" data-hub-resource="theme" media="print" onload="this.media='all';this.dataset.hubLoaded='yes'" onerror="this.dataset.hubLoaded='no'"><script type="module" data-hub-resource="event" src="/web/hub/event.mjs"></script><style>
+html[data-hub-start],html[data-hub-start] body{background:#021219}
+html[data-hub-start] .app{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#hub-start{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 35%,#103744,#03151e 57%,#020d13);color:#fff0d7;font:17px/1.45 system-ui,sans-serif}
+#hub-start strong{font:italic 900 36px/1.1 Arial,sans-serif;letter-spacing:.04em}
+#hub-start strong::after{display:block;content:"";height:3px;margin:18px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,#ffc263,transparent);box-shadow:0 0 16px #ffa63666}
+#hub-start [role=status]{max-width:23em;color:#d1e4e7}
+#hub-start button{min-height:48px;padding:10px 26px;background:#ffcb70;color:#241806;border:1px solid #ffe4a4;font:700 17px system-ui;border-radius:9px}
+#hub-start [hidden]{display:none!important}
+/* No modal or full-screen layer on a route change. Keep the app bars interactive. */
+html[data-hub-start] body[data-event-page] #hub-start,html[data-hub-start] body[data-event-page]>main{display:none!important}
+html[data-hub-wait] body,html[data-hub-wait]{background:#03151e}
+html[data-hub-wait] .app>main,html[data-hub-wait] body[data-event-page]>main{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html[data-hub-wait] .app{background:linear-gradient(#0a2531,#021219 350px)!important;min-height:100dvh}
+html[data-hub-wait] .app>#dls-back,html[data-hub-wait] .app>header .brand,html[data-hub-wait] .d5-old-label,html[data-hub-wait] header .dls-language-name,html[data-hub-wait] header .dls-language-chevron{display:none!important}
+html[data-hub-wait] .app>header{display:flex!important;position:fixed!important;top:calc(10px + env(safe-area-inset-top))!important;inset-inline:auto max(12px,calc(50% - 310px))!important;z-index:20!important;width:46px!important;margin:0!important;min-height:44px!important;padding:0!important;background:none!important;border:0!important}
+html[data-hub-wait] .app>header button{min-width:44px;min-height:44px;background:none;border:0;padding:0}
+html[data-hub-wait] .d5-home-label{display:block}
+html[data-hub-wait] .app>.nav{position:fixed!important;inset:auto 0 0!important;transform:none!important;z-index:24!important;max-width:680px;margin-inline:auto}
+#hub-transition{box-sizing:border-box;position:fixed;inset:env(safe-area-inset-top) 0 auto;max-width:680px;margin:auto;color:#fff1d8;font:16px/1.4 system-ui,sans-serif;text-align:center;z-index:12;pointer-events:none}
+#hub-transition [hidden]{display:none!important}
+#hub-transition .hub-strip{display:grid;place-items:center;height:65px;background:linear-gradient(90deg,transparent,#19425266,transparent);border-bottom:1px solid #335563}
+.hub-strip strong{font:italic 900 24px/1 Arial,sans-serif;letter-spacing:1px}
+#hub-transition button{pointer-events:auto;min-height:44px;min-width:44px;border:1px solid #c69c5d;border-radius:10px;font-weight:700}
+#hub-transition [data-prev]{position:absolute;inset-inline-start:12px;top:10px;border-radius:50%;background:#10252c;color:#ffcd7e;padding:0;font:32px/1 sans-serif}
+#hub-transition[dir=rtl] [data-prev]{transform:scaleX(-1)}
+#hub-progress{box-sizing:border-box;width:calc(100% - 32px);max-width:410px;max-height:calc(100dvh - 155px);overflow:auto;padding:14px 12px;margin:14px auto;display:grid;justify-items:center;gap:12px;border:1px solid #356170;background:#0a242e;border-radius:13px;pointer-events:auto;color:#e7f3f5}
+#hub-progress:not(:has(button:not([hidden])))::before{content:'';width:40px;height:3px;border-radius:3px;background:#ffca71;animation:d8-pulse .9s ease-in-out infinite alternate}
+@keyframes d8-pulse{to{opacity:.45;transform:scaleX(.55)}}
+@media(prefers-reduced-motion:reduce){#hub-progress::before{animation:none!important}}
+#hub-transition [data-retry]{background:#ffca71;color:#28190b;padding:8px 24px}
+
+</style></head>
+<body data-event-page>
+<div id="hub-start" data-dls-original><strong dir="ltr">DLS HUB</strong><span role="status">…</span><button type="button" hidden></button></div>
+<script>
+(()=>{
+ const splash=document.getElementById('hub-start'),theme=document.getElementById('hub-theme');
+ const lines={
+  "ru": "Загрузка…|Не удалось открыть Хаб. Проверьте соединение и попробуйте ещё раз.|Повторить",
+  "en": "Loading…|The Hub couldn’t open. Check your connection and try again.|Retry",
+  "ar": "جارٍ التحميل…|تعذّر فتح المركز. تحقق من اتصالك وحاول مجددًا.|إعادة المحاولة",
+  "zh": "載入中…|無法開啟中心。請檢查網路連線後重試。|重試",
+  "zh-hans": "正在加载…|无法打开中心。请检查网络连接后重试。|重试",
+  "es": "Cargando…|No se pudo abrir el Hub. Comprueba la conexión e inténtalo de nuevo.|Reintentar",
+  "vi": "Đang tải…|Không thể mở Hub. Kiểm tra kết nối và thử lại.|Thử lại",
+  "hr": "Učitavanje…|Hub se nije otvorio. Provjerite vezu i pokušajte ponovno.|Pokušaj ponovno",
+  "it": "Caricamento…|Impossibile aprire l’Hub. Controlla la connessione e riprova.|Riprova",
+  "pt": "Carregando…|Não foi possível abrir o Hub. Verifique sua conexão e tente novamente.|Tentar novamente",
+  "de": "Laden…|Der Hub konnte nicht geöffnet werden. Prüfe die Verbindung und versuche es erneut.|Erneut versuchen",
+  "nl": "Laden…|Kan de Hub niet openen. Controleer je verbinding en probeer het opnieuw.|Opnieuw proberen",
+  "fr": "Chargement…|Impossible d’ouvrir le Hub. Vérifiez votre connexion et réessayez.|Réessayer",
+  "ja": "読み込み中…|ハブを開けません。接続を確認して、もう一度お試しください。|再試行",
+  "ko": "불러오는 중…|허브를 열 수 없습니다. 연결을 확인하고 다시 시도하세요.|다시 시도",
+  "th": "กำลังโหลด…|เปิดฮับไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง|ลองอีกครั้ง",
+  "tr": "Yükleniyor…|Merkez açılamadı. Bağlantını kontrol edip tekrar dene.|Tekrar dene",
+  "pl": "Ładowanie…|Nie można otworzyć centrum. Sprawdź połączenie i spróbuj ponownie.|Spróbuj ponownie",
+  "ms": "Memuatkan…|Hab tidak dapat dibuka. Semak sambungan dan cuba lagi.|Cuba lagi",
+  "id": "Memuat…|Hub tidak dapat dibuka. Periksa koneksi dan coba lagi.|Coba lagi"
+};
+ const msg=splash.querySelector('span'),retry=splash.querySelector('button');
+ function labels(){
+  let pref='';
+  try{pref=localStorage.getItem('dls-interface-locale-v1')}catch{}
+  const tag=(window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code||navigator.language||'en').toLowerCase();
+  const auto=/^zh-(hans|cn|sg|my)/.test(tag)?'zh-hans':tag.split('-')[0];
+  const id=window.DLSLocale?.id||(Object.hasOwn(lines,pref)?pref:auto);
+  splash.dir=id==='ar'?'rtl':'ltr';
+  return (lines[id]||lines.en).split('|');
+ }
+ msg.textContent=labels()[0];
+ retry.onclick=()=>{location.reload()};
+ // A single cold launch. Later waits only reserve the content area.
+ const root=document.documentElement,broken=new Set(),eventPage=document.body.hasAttribute('data-event-page');
+ const container=window.frameElement?.hasAttribute('data-hub-child')?window.frameElement:null;
+ const resume=history.state?.hubRetry===location.href;
+ if(resume){const {hubRetry,...state}=history.state;history.replaceState(state,'')}
+ const panel=document.createElement('div');
+ panel.id='hub-transition';panel.setAttribute('data-dls-original','');
+ panel.innerHTML='<div class="hub-strip"><button type="button" data-prev>‹</button><strong dir="ltr">DLS HUB</strong></div><div id="hub-progress" role="status" hidden><span></span><button type="button" data-retry hidden></button></div>';
+ const progress=panel.lastElementChild, note=progress.firstElementChild,again=progress.lastElementChild;
+ const previous=panel.querySelector('[data-prev]');
+ let current=null,alarm,indicator,boot=!eventPage&&!resume,stopped=false;
+ function change(){window.dispatchEvent(new Event('hub:view-state'))}
+ function notify(key,ok=true){
+  if(!ok&&broken.has(key))return;
+  if(!ok)broken.add(key);
+  change();
+ }
+ function tell(state){
+  if(container&&container.isConnected)container.dispatchEvent(new CustomEvent('hub:child',{detail:state}));
+ }
+ previous.onclick=()=>{
+  if(container)return tell('back');
+  if(eventPage){const a=document.querySelector('a.back');if(a)a.click();else location.assign('/web/#catalog-menu');return}
+  if(history.state?.hubEvent8){history.back();return}
+  const back=document.getElementById('dls-back');
+  if(back)back.click();else if(history.length>1)history.back();else location.replace('#home');
+ };
+ again.onclick=()=>{
+  if(container)return tell('retry');
+  if(window.DLSViews?.retry?.()){arm();return}
+  // Failed module graphs are cached by the browser until the document is renewed.
+  history.replaceState({...history.state,hubRetry:location.href},'');
+  location.reload();
+ };
+ function cancel(){clearTimeout(alarm);clearTimeout(indicator)}
+ function failure(){
+  stopped=true;cancel();
+  const [,message,label]=labels();
+  if(boot){msg.textContent=message;retry.textContent=label;retry.hidden=false}
+  else{note.textContent=message;again.textContent=label;again.hidden=false;progress.hidden=false;tell('error')}
+ }
+ function arm(){
+  cancel();stopped=false;
+  if(boot){msg.textContent=labels()[0];retry.hidden=true}
+  else{
+   if(!panel.isConnected)document.body.prepend(panel);
+   root.setAttribute('data-hub-wait','');
+   panel.dir=root.dir||splash.dir;previous.setAttribute('aria-label',window.DLSLocale?.text?.('‹ Назад')||'Back');
+   progress.hidden=true;again.hidden=true;
+
+   indicator=setTimeout(()=>{
+    if(!root.hasAttribute('data-hub-wait'))return;
+    note.textContent=labels()[0];panel.dir=splash.dir;progress.hidden=false;
+   },250);
+  }
+  alarm=setTimeout(failure,18000);
+ }
+ function publish(key,ready,deps=[],error=false){
+  const route=key+'|'+location.href+'|'+(window.DLSLocale?.id||'');
+  const bad=error||deps.some(x=>broken.has(x))||broken.has('shared')||root.dataset.dlsLocaleState==='error';
+  if(ready&&!bad){
+   if(!boot&&!root.hasAttribute('data-hub-wait'))return;
+   cancel();stopped=false;current=null;boot=false;
+   root.removeAttribute('data-hub-start');root.removeAttribute('data-hub-wait');
+   splash.remove();progress.hidden=true;panel.remove();tell('ready');
+   return;
+  }
+  if(current!==route){
+   // A readiness update for the same screen must not postpone its timeout.
+   const initial=current===null;current=route;
+   if(!initial||(!boot&&!panel.isConnected))arm();
+  }
+  if(bad&&!stopped)failure();
+ }
+ function resource(e){
+  const n=e.target,k=n?.dataset?.hubResource;
+  if(k){
+   n.dataset.hubLoaded=e.type==='load'?'yes':'no';
+   if(k==='shared'&&e.type==='error')failure();
+   notify(k,e.type==='load');
+  }
+ }
+ document.addEventListener('load',resource,true);
+ document.addEventListener('error',resource,true);
+ window.addEventListener('hub:failed',()=>{broken.add('shared');failure()});
+ const loaded=k=>document.querySelector('[data-hub-resource="'+k+'"]')?.dataset.hubLoaded==='yes';
+ for(const el of document.querySelectorAll('[data-hub-resource][data-hub-loaded=no]'))broken.add(el.dataset.hubResource);
+ window.DLSViews={publish,notify,loaded};
+ if(!boot){root.removeAttribute('data-hub-start');splash.remove()}
+ arm();
+ if(broken.has('shared'))failure();
+ if(eventPage){
+  // A reload on a pushed event URL loads its standalone markup. The previous
+  // entry may still be classified as same-document by the Navigation API.
+  const resumedEvent=!container&&history.state?.hubEvent8;
+  if(resumedEvent)window.addEventListener('popstate',()=>{
+   if(location.pathname!=='/web/')return;
+   history.replaceState({...history.state,hubRetry:location.href},'');
+   location.reload();
+  });
+  if(container||resumedEvent)document.addEventListener('click',e=>{
+   if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!e.target.closest('a.back'))return;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(container)tell('back');
+   else if(history.length>1)history.back();
+   else location.replace(resumedEvent==='home'?'/web/#home':'/web/#catalog-menu');
+  },true);
+  const eventCheck=()=>{
+   const form=document.getElementById('planner');
+   const ready=form?document.querySelector('.d5-command [data-phase]')&&document.querySelector('#phases .phase-detail')?.textContent:
+    document.querySelector('#results[aria-busy=false]')?.childElementCount;
+   publish('event',!!(ready&&document.body.dataset.d5Locale&&loaded('event-base')&&loaded('theme')&&loaded('event')&&loaded('client')),
+     ['event-base','theme','event','client']);
+   if(!root.hasAttribute('data-hub-wait')){
+    observer.disconnect();window.removeEventListener('hub:view-state',eventCheck);
+   }
+  };
+  const observer=new MutationObserver(eventCheck);
+  observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['data-d5-locale','data-dls-locale-state','aria-busy']});
+  window.addEventListener('hub:view-state',eventCheck);eventCheck();
+ }else{
+  const observer=new MutationObserver(()=>{
+   if(theme.dataset.failed||root.dataset.dlsLocaleState==='error'){broken.add('shared');failure()}
+   change();
+  });
+  observer.observe(theme,{attributes:true,attributeFilter:['media','data-failed']});
+  observer.observe(root,{attributes:true,attributeFilter:['data-dls-locale-state']});
+  if(theme.dataset.failed){broken.add('shared');failure()}
+ }
+})();
+</script>
+<main class="layout">
+<a class="back" href="/web/">‹ В штаб</a>
+<header class="hero"><h1>Календарь событий</h1><p>Игровые события и подтверждённые даты.</p></header>
+<div class="calendar-controls"><nav class="tabs" aria-label="Период"><button type="button" data-view="today">Сегодня</button><button type="button" data-view="week" aria-pressed="true">Неделя</button><button type="button" data-view="all">Все события</button></nav><button type="button" class="alliance-tab" data-view="alliance">Мой альянс</button></div>
+<div id="filters"><label class="search">Найти событие<input id="event-search" type="search" autocomplete="off" placeholder="Например, Затонувшее сокровище"></label>
+<div class="bar"><button type="button" id="previous" aria-label="Предыдущая неделя">‹</button><strong id="range"></strong><button type="button" id="next" aria-label="Следующая неделя">›</button><label class="zone"><select aria-label="Часовой пояс" id="zone"><option value="local">Моё время</option><option value="UTC">UTC</option></select></label></div></div>
+<div id="results" aria-live="polite"></div>
+<noscript>Для просмотра календаря включи JavaScript.</noscript>
+</main></body></html>
